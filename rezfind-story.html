@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building RezFind: My First Product — Ange</title>
+<meta name="description" content="How I turned a broken university housing site into RezFind, a product case study in customers, retention, and growth.">
+<style>
+  :root{
+    --garnet:#1B4F82;
+    --garnet-dark:#123A63;
+    --garnet-deep:#0B2540;
+    --gold:#FFFFFF;
+    --gold-light:#D7E8F7;
+    --ivory:#F3F7FB;
+    --ivory-deep:#E4EEF7;
+    --ink:#16232E;
+    --muted:#62758A;
+    --white:#FFFFFF;
+    --focus:#2F8FE0;
+    --line:#DCE6F0;
+    --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    --maxw: 1080px;
+    --readw: 68ch;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--ivory);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{ color:var(--garnet); }
+  img{ max-width:100%; display:block; }
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+  :focus-visible{ outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
+
+  nav.sitenav{
+    position:sticky; top:0; z-index:20;
+    background:rgba(241,238,234,.92);
+    backdrop-filter: blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding:.9rem 1.5rem;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .nav-logo{ font-family:var(--font-display); font-weight:700; font-size:1.15rem; text-decoration:none; color:var(--ink); }
+  .nav-links{ display:flex; gap:1.6rem; list-style:none; margin:0; padding:0; font-size:.9rem; font-weight:600; }
+  .nav-links a{ text-decoration:none; color:var(--ink); }
+  .nav-links a:hover{ color:var(--garnet); }
+  .nav-cta{
+    background:var(--garnet); color:var(--white) !important;
+    padding:.45rem .95rem; border-radius:100px;
+    text-decoration:none !important; font-size:.85rem; font-weight:700;
+    white-space:nowrap;
+  }
+  @media (max-width:700px){
+    .nav-inner{ flex-wrap:wrap; row-gap:.6rem; }
+    .nav-logo{ order:1; white-space:nowrap; }
+    .nav-cta{ order:2; margin-left:auto; }
+    .nav-links{ order:3; width:100%; gap:1.1rem; }
+  }
+
+  header.hero{
+    background: linear-gradient(135deg, var(--garnet-deep) 0%, var(--garnet-dark) 55%, var(--garnet) 100%);
+    color:var(--white);
+    padding: 3.4rem 1.5rem 5.2rem;
+    position:relative;
+    overflow:hidden;
+  }
+  header.hero::after{
+    content:"";
+    position:absolute; left:-5%; right:-5%; bottom:-1px; height:46px;
+    background:var(--ivory);
+    transform: rotate(-1.1deg);
+    transform-origin: left bottom;
+  }
+  .hero-inner{ max-width:var(--readw); margin:0 auto; position:relative; z-index:1; }
+  .eyebrow{
+    font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--gold-light); margin:0 0 1rem;
+  }
+  .hero h1{
+    font-family:var(--font-display);
+    font-size:clamp(2rem, 5vw, 2.85rem);
+    line-height:1.12;
+    margin:0 0 1rem;
+  }
+  .hero-lede{ font-size:1.05rem; color:#E7F1FA; margin:0 0 1.2rem; }
+  .byline{ font-family:var(--font-mono); font-size:.8rem; color:#C9DCEE; }
+
+  main.article{
+    max-width:var(--readw);
+    margin: -2.6rem auto 0;
+    background:var(--white);
+    border-radius:16px;
+    box-shadow: 0 18px 44px -26px rgba(62,15,25,.32);
+    padding: 2.4rem 2.2rem 3rem;
+    position:relative;
+    z-index:2;
+  }
+  @media (max-width:600px){ main.article{ padding: 1.8rem 1.3rem 2.4rem; } }
+
+  main.article h2{
+    font-family:var(--font-display);
+    font-size:1.55rem;
+    margin: 2.2rem 0 .9rem;
+  }
+  main.article h2:first-child{ margin-top:0; }
+  main.article p{ font-size:1.02rem; margin:0 0 1.1rem; color:#23323F; }
+  main.article ul{ margin:0 0 1.1rem; padding-left:1.3rem; }
+  main.article li{ font-size:1.02rem; margin-bottom:.45rem; color:#23323F; }
+  main.article strong{ color:var(--ink); }
+
+  figure.shot{ margin: 1.6rem 0 1.8rem; }
+  figure.shot img{
+    border-radius:12px;
+    border:1px solid var(--line);
+  }
+  figure.shot figcaption{
+    font-size:.82rem;
+    color:var(--muted);
+    margin-top:.5rem;
+    text-align:center;
+  }
+
+  blockquote.pull{
+    background:var(--ivory);
+    border-left:4px solid var(--garnet);
+    margin: 1.6rem 0;
+    padding: 1rem 1.3rem;
+    border-radius:0 10px 10px 0;
+  }
+  blockquote.pull p{
+    font-family:var(--font-display);
+    font-style:italic;
+    font-size:1.12rem;
+    margin:0;
+    color:var(--garnet-dark);
+  }
+
+  .chip-row{ display:flex; flex-wrap:wrap; gap:.5rem; margin: 0 0 1.6rem; }
+  .chip{
+    font-size:.78rem; font-weight:600;
+    padding:.32rem .75rem; border-radius:100px;
+    background:var(--ivory-deep); color:var(--ink);
+  }
+
+  .cta-box{
+    margin-top:2.4rem;
+    background: var(--garnet);
+    color:var(--white);
+    border-radius:14px;
+    padding:1.5rem 1.6rem;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:center;
+    gap:1rem;
+  }
+  main.article .cta-box p{ margin:0; font-family:var(--font-display); font-size:1.1rem; color:var(--white); }
+  .btn-gold{
+    background:var(--gold); color:var(--garnet-deep);
+    padding:.65rem 1.15rem; border-radius:100px;
+    font-weight:700; font-size:.88rem; text-decoration:none;
+    white-space:nowrap;
+  }
+  .btn-gold:hover{ background:var(--gold-light); }
+
+  .back-link{
+    display:inline-block;
+    margin: 2.4rem auto 0;
+    max-width:var(--readw);
+    font-weight:600;
+    font-size:.92rem;
+    text-decoration:none;
+  }
+  .back-wrap{ max-width:var(--readw); margin: 1.6rem auto 4rem; padding: 0 0; }
+
+  footer.sitefoot{
+    border-top:1px solid var(--line);
+    padding: 2rem 1.5rem 2.4rem;
+    margin-top:2rem;
+  }
+  .foot-inner{
+    max-width:var(--maxw); margin:0 auto;
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:1rem;
+  }
+  .foot-inner p{ margin:0; font-size:.85rem; color:var(--muted); }
+</style>
+</head>
+<body>
+
+<nav class="sitenav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">Ange</a>
+    <ul class="nav-links">
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#work">Work</a></li>
+      <li><a href="rezfind-story.html">RezFind Story</a></li>
+      <li><a href="aidfind-story.html">AidFind Story</a></li>
+    </ul>
+    <a class="nav-cta" href="mailto:youremail@example.com">Get in touch</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">Case Study · Product #1</p>
+    <h1>Building RezFind: My First Product</h1>
+    <p class="hero-lede">How a broken housing search during my own apartment hunt turned into a full product case study, from user research to a working prototype.</p>
+    <p class="byline">By Ange · 7 min read</p>
+  </div>
+</header>
+
+<main class="article">
+
+  <h2>The problem started with my own housing search</h2>
+  <p>
+    Every uOttawa student who wants to sublet a room, take over a lease, or find
+    off-campus housing gets funneled through the same place: RezWeb, the university's
+    official listing site. I used it myself while looking for a room to take over, and
+    I knew exactly what I needed: walkable to campus, within budget, available for the
+    right term. The site made me fight for every answer instead of just showing me.
+  </p>
+
+  <blockquote class="pull">
+    <p>"I knew what I needed. The site made me fight for every answer instead of just showing me."</p>
+  </blockquote>
+
+  <p>
+    That frustration is what turned into RezFind: a self-directed product case study
+    where I audited the real site as an actual user, built out personas and a
+    competitive landscape, and prototyped a redesign that's now live and fully
+    interactive.
+  </p>
+
+  <h2>What I found when I actually audited the site</h2>
+  <p>
+    I went through RezWeb's live search flow the way a student actually would, on a
+    deadline, comparing options. A few things stood out immediately:
+  </p>
+  <ul>
+    <li><strong>The map doesn't work.</strong> "Display map" is a dead link, the one tool students most want, to search by location, does nothing.</li>
+    <li><strong>The French toggle is broken.</strong> It renders with encoding errors, a real barrier on a bilingual campus.</li>
+    <li><strong>Too many steps.</strong> Six or more sequential dropdowns before a single listing loads.</li>
+    <li><strong>No visual results.</strong> Listings return as bare text rows: no photos, no map pins, no way to compare at a glance.</li>
+  </ul>
+  <p>
+    None of this is a hypothetical UX critique. It's what happens the moment you try to
+    actually use the tool for its intended purpose.
+  </p>
+
+  <h2>Who I'm designing for</h2>
+  <p>
+    RezWeb isn't a single-user tool; it's a two-sided marketplace. Every listing was
+    posted by a student who was, weeks earlier, a searcher themselves. I built two
+    personas around that:
+  </p>
+  <ul>
+    <li><strong>The Searcher (primary):</strong> a full-time student hunting for a sublet, take-over, or off-campus room, often on a deadline, who needs fast filtering by term, budget, and distance to campus.</li>
+    <li><strong>The Lister (secondary):</strong> a student vacating a lease mid-term who needs visibility, getting their post in front of the right searchers, fast.</li>
+  </ul>
+  <p>
+    I also looked at what students actually do when RezWeb fails them: they go to
+    unofficial Facebook groups or Kijiji. RezWeb has trust and reach that those don't;
+    Facebook groups have ease of use that RezWeb doesn't. The gap RezFind fills is
+    combining the two: official trust with Facebook-group-level usability.
+  </p>
+
+  <h2>The fix: RezFind</h2>
+  <p>
+    RezFind replaces the six-step form with a single map-first, tag-filtered search.
+    Students search by landmark, "near Desmarais" or "near the ARC," instead of needing
+    to already know which of eight numbered zones a listing sits in. One-tap tag chips
+    like <em>Furnished</em>, <em>Sublet ≤ 4 months</em>, and <em>Walk ≤ 10 min</em>
+    replace the dropdowns, and results update live.
+  </p>
+
+  <figure class="shot">
+    <img src="assets/rezfind-screenshot.png" alt="Screenshot of the RezFind prototype showing the search bar, tag filters, listing cards, and an interactive campus map with pins">
+    <figcaption>The live RezFind prototype: tag filters, listing cards, and an interactive campus map, all functional.</figcaption>
+  </figure>
+
+  <div class="chip-row">
+    <span class="chip">Customers</span>
+    <span class="chip">Retention</span>
+    <span class="chip">Growth</span>
+  </div>
+
+  <p>
+    Building this also pushed me past pure UI thinking and into questions I'd normally
+    associate with product management. On <strong>retention</strong>: churn here isn't a
+    student leaving the university, it's a student who starts a search on RezWeb and
+    finishes it on Facebook instead. If a redesigned flow keeps more students completing
+    their search inside RezFind, that's a real signal the product now fits the job it
+    was hired for. On <strong>growth</strong>: the loop is built into the user base
+    itself. A Searcher who finds a place fast becomes a Lister a few months later when
+    their own lease ends, and lists on RezFind because it worked for them. More listings
+    make the platform more useful to Searchers, and more successful Searchers become the
+    next wave of Listers.
+  </p>
+
+  <h2>What's next</h2>
+  <p>
+    The next real step isn't more design, it's testing: running short usability sessions
+    with actual students mid-search, watching where they hesitate, and using that to
+    refine the tag set and map defaults before touching a single line of "final" code.
+    I'd also want to see this in front of uOttawa's Off-Campus Housing office directly;
+    the audit and prototype exist to make that conversation concrete instead of
+    hypothetical.
+  </p>
+
+  <h2>Why I'm sharing this</h2>
+  <p>
+    RezFind is my first self-directed product, start to finish: a real audit, real
+    personas, a working prototype, and a rollout plan I'd actually stand behind. I built
+    it because I kept noticing the gap between how enterprise systems get scoped and how
+    the people actually using them experience the result, and I wanted to prove to
+    myself I could close that gap on something real, not just a slide.
+  </p>
+
+  <div class="cta-box">
+    <p>See it running, not just described.</p>
+    <a class="btn-gold" href="https://sonange-arch.github.io/rezfind-prototype/" target="_blank" rel="noopener">View live prototype ↗</a>
+  </div>
+
+</main>
+
+<div class="back-wrap">
+  <a class="back-link" href="index.html">← Back to portfolio</a>
+</div>
+
+<footer class="sitefoot">
+  <div class="foot-inner">
+    <p>© Ange, University of Ottawa. Built as a personal portfolio project.</p>
+  </div>
+</footer>
+
+</body>
+</html>

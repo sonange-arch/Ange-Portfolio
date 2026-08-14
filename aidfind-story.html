@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building AidFind: My Second Product — Ange</title>
+<meta name="description" content="How I turned uOttawa's login-gated scholarship repository into AidFind, a live profile-matching tool for financial aid.">
+<style>
+  :root{
+    --emerald:#1F5C4E;
+    --emerald-dark:#14453A;
+    --emerald-deep:#0B2C24;
+    --gold:#D9A441;
+    --gold-light:#F0CD8C;
+    --paper:#F4F7F5;
+    --paper-deep:#E6EDE9;
+    --ink:#1A2622;
+    --muted:#5C6B65;
+    --white:#FFFFFF;
+    --line:#DCE6E1;
+    --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    --maxw: 1080px;
+    --readw: 68ch;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{ color:var(--emerald); }
+  img{ max-width:100%; display:block; }
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+  :focus-visible{ outline:3px solid #2F8FE0; outline-offset:2px; border-radius:4px; }
+
+  nav.sitenav{
+    position:sticky; top:0; z-index:20;
+    background:rgba(244,247,245,.92);
+    backdrop-filter: blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:var(--maxw); margin:0 auto; padding:.9rem 1.5rem;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; row-gap:.6rem;
+  }
+  .nav-logo{ font-family:var(--font-display); font-weight:700; font-size:1.15rem; text-decoration:none; color:var(--ink); white-space:nowrap; }
+  .nav-links{ display:flex; gap:1.6rem; list-style:none; margin:0; padding:0; font-size:.9rem; font-weight:600; }
+  .nav-links a{ text-decoration:none; color:var(--ink); }
+  .nav-links a:hover{ color:var(--emerald); }
+  .nav-cta{
+    background:var(--emerald); color:var(--white) !important;
+    padding:.45rem .95rem; border-radius:100px;
+    text-decoration:none !important; font-size:.85rem; font-weight:700; white-space:nowrap;
+  }
+  @media (max-width:700px){
+    .nav-inner{ flex-wrap:wrap; row-gap:.6rem; }
+    .nav-logo{ order:1; }
+    .nav-cta{ order:2; margin-left:auto; }
+    .nav-links{ order:3; width:100%; gap:1.1rem; }
+  }
+
+  header.hero{
+    background: linear-gradient(135deg, var(--emerald-deep) 0%, var(--emerald-dark) 55%, var(--emerald) 100%);
+    color:var(--white);
+    padding: 3.4rem 1.5rem 5.2rem;
+    position:relative; overflow:hidden;
+  }
+  header.hero::after{
+    content:""; position:absolute; left:-5%; right:-5%; bottom:-1px; height:46px;
+    background:var(--paper); transform: rotate(-1.1deg); transform-origin: left bottom;
+  }
+  .hero-inner{ max-width:var(--readw); margin:0 auto; position:relative; z-index:1; }
+  .eyebrow{
+    font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--gold-light); margin:0 0 1rem;
+  }
+  .hero h1{ font-family:var(--font-display); font-size:clamp(2rem, 5vw, 2.85rem); line-height:1.12; margin:0 0 1rem; }
+  .hero-lede{ font-size:1.05rem; color:#E4F0EA; margin:0 0 1.2rem; }
+  .byline{ font-family:var(--font-mono); font-size:.8rem; color:#C9DCD4; }
+
+  main.article{
+    max-width:var(--readw); margin: -2.6rem auto 0; background:var(--white); border-radius:16px;
+    box-shadow: 0 18px 44px -26px rgba(11,44,36,.32); padding: 2.4rem 2.2rem 3rem; position:relative; z-index:2;
+  }
+  @media (max-width:600px){ main.article{ padding: 1.8rem 1.3rem 2.4rem; } }
+
+  main.article h2{ font-family:var(--font-display); font-size:1.55rem; margin: 2.2rem 0 .9rem; }
+  main.article h2:first-child{ margin-top:0; }
+  main.article p{ font-size:1.02rem; margin:0 0 1.1rem; color:#2B3A34; }
+  main.article ul{ margin:0 0 1.1rem; padding-left:1.3rem; }
+  main.article li{ font-size:1.02rem; margin-bottom:.45rem; color:#2B3A34; }
+  main.article strong{ color:var(--ink); }
+
+  figure.shot{ margin: 1.6rem 0 1.8rem; }
+  figure.shot img{ border-radius:12px; border:1px solid var(--line); }
+  figure.shot figcaption{ font-size:.82rem; color:var(--muted); margin-top:.5rem; text-align:center; }
+
+  blockquote.pull{
+    background:var(--paper); border-left:4px solid var(--emerald); margin: 1.6rem 0;
+    padding: 1rem 1.3rem; border-radius:0 10px 10px 0;
+  }
+  blockquote.pull p{ font-family:var(--font-display); font-style:italic; font-size:1.12rem; margin:0; color:var(--emerald-dark); }
+
+  .chip-row{ display:flex; flex-wrap:wrap; gap:.5rem; margin: 0 0 1.6rem; }
+  .chip{ font-size:.78rem; font-weight:600; padding:.32rem .75rem; border-radius:100px; background:var(--paper-deep); color:var(--ink); }
+
+  .honesty-box{
+    background:var(--paper); border:1.5px dashed var(--line); border-radius:12px;
+    padding:1.1rem 1.3rem; margin: 1.6rem 0;
+  }
+  .honesty-box p{ margin:0; font-size:.92rem; color:#2B3A34; }
+  .honesty-box strong{ color:var(--emerald-dark); }
+
+  .cta-box{
+    margin-top:2.4rem; background: var(--emerald); color:var(--white); border-radius:14px;
+    padding:1.5rem 1.6rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;
+  }
+  main.article .cta-box p{ margin:0; font-family:var(--font-display); font-size:1.1rem; color:var(--white); }
+  .btn-gold{
+    background:var(--gold); color:var(--emerald-deep); padding:.65rem 1.15rem; border-radius:100px;
+    font-weight:700; font-size:.88rem; text-decoration:none; white-space:nowrap;
+  }
+  .btn-gold:hover{ background:var(--gold-light); }
+
+  .back-wrap{ max-width:var(--readw); margin: 1.6rem auto 4rem; }
+  .back-link{ display:inline-block; font-weight:600; font-size:.92rem; text-decoration:none; }
+
+  footer.sitefoot{ border-top:1px solid var(--line); padding: 2rem 1.5rem 2.4rem; margin-top:2rem; }
+  .foot-inner{ max-width:var(--maxw); margin:0 auto; }
+  .foot-inner p{ margin:0; font-size:.85rem; color:var(--muted); }
+</style>
+</head>
+<body>
+
+<nav class="sitenav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">Ange</a>
+    <ul class="nav-links">
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#work">Work</a></li>
+      <li><a href="rezfind-story.html">RezFind Story</a></li>
+      <li><a href="aidfind-story.html">AidFind Story</a></li>
+    </ul>
+    <a class="nav-cta" href="mailto:youremail@example.com">Get in touch</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">Case Study · Product #2</p>
+    <h1>Building AidFind: My Second Product</h1>
+    <p class="hero-lede">How I turned uOttawa's scattered, login-gated scholarship repository into a tool that tells you what you actually qualify for, and why.</p>
+    <p class="byline">By Ange · 6 min read</p>
+  </div>
+</header>
+
+<main class="article">
+
+  <h2>The same pattern, a different broken system</h2>
+  <p>
+    After shipping RezFind, I went looking for the next broken student-facing system to take apart. I didn't
+    have to look far. uOttawa's scholarship and bursary search isn't a single tool students can browse; it's
+    buried three clicks deep inside the student portal (uoZone → Applications → Online Scholarships → Student
+    Portal), duplicated with mostly identical content across a dozen different faculty pages, and searchable
+    only after you've already logged in. There's no way to see what you qualify for before you commit the time
+    to dig through it.
+  </p>
+
+  <blockquote class="pull">
+    <p>"A student with an average of 8.49 doesn't qualify for a scholarship that requires an 8.50 average." — from uOttawa's own scholarships page, with no tool to check that before you apply.</p>
+  </blockquote>
+
+  <h2>Starting from a real repository, not a guess</h2>
+  <p>
+    Instead of inventing example scholarships, I pulled the actual list of award names currently in uOttawa's
+    scholarship repository, over 70 real, named funds, from government grants like OSAP down to single-donor
+    memorial scholarships. I then tried to verify real eligibility criteria for as many as I could reach
+    publicly. Most of that repository only publishes full terms inside the login-gated portal, but a handful of
+    Terms of Reference documents are indexed publicly, and I was able to pull exact, verified criteria for
+    seven awards directly from those official documents: things like TD Green Bursaries requiring a
+    program related to the environment and residency outside Ontario, or the Ian Telfer Scholarship being
+    restricted to Telfer's MBA and MHA graduate programs specifically.
+  </p>
+
+  <div class="honesty-box">
+    <p><strong>A design decision, not an oversight:</strong> AidFind clearly labels every award as either
+    "requirements verified" (confirmed against an official document) or "requirements inferred from title,
+    unconfirmed" (a reasonable read of the award's own name, not independently verified). Blending the two
+    would have made the tool look more authoritative than it actually is.</p>
+  </div>
+
+  <h2>The fix: match, don't browse</h2>
+  <p>
+    AidFind replaces the directory-browsing model with a live profile. You enter your faculty, GPA,
+    citizenship status, and a few checkboxes, financial need, first-generation status, co-op enrollment, and
+    every award re-evaluates instantly into one of three states: <strong>Eligible</strong>,
+    <strong>Close</strong> (with the exact gap, like "needs 0.50 more GPA"), or <strong>Not eligible</strong>
+    (with the specific reason, not just a locked door).
+  </p>
+
+  <figure class="shot">
+    <img src="assets/aidfind-screenshot.png" alt="Screenshot of the AidFind prototype showing the profile form, tag filters, and matched award cards with eligibility badges">
+    <figcaption>The live AidFind prototype: a profile form that re-sorts and re-badges all 23 real awards in real time.</figcaption>
+  </figure>
+
+  <div class="chip-row">
+    <span class="chip">Customers</span>
+    <span class="chip">Data Integrity</span>
+    <span class="chip">Trust &amp; UX</span>
+  </div>
+
+  <p>
+    The interesting product tension here wasn't the matching logic, it was deciding how to handle the
+    students I couldn't fully evaluate. A student browsing "Africa Community Service Fund" or "CUPE Employees
+    Financial Aid" deserves to see it, but not to be told with false confidence that they qualify based on a
+    guess. Showing a clear, honest "unconfirmed" label turned a data-completeness problem into a trust
+    signal instead of hiding it.
+  </p>
+
+  <h2>What's next</h2>
+  <p>
+    The realistic next step isn't more scraping, it's partnership: bringing this concept to uOttawa's
+    Financial Aid and Awards Service directly, since they're the only ones who can publish full, structured
+    terms for all 70+ awards without a student having to dig for each one individually. Short of that, the
+    next best move is usability testing with students who are actually mid-search, to see whether "Close"
+    badges with a specific gap actually change behaviour, or whether students just skip past them the same
+    way they skip a locked scholarship today.
+  </p>
+
+  <div class="cta-box">
+    <p>See it match live, not just described.</p>
+    <a class="btn-gold" href="https://sonange-arch.github.io/aidfind-prototype/" target="_blank" rel="noopener">View live prototype ↗</a>
+  </div>
+
+</main>
+
+<div class="back-wrap">
+  <a class="back-link" href="index.html">← Back to portfolio</a>
+</div>
+
+<footer class="sitefoot">
+  <div class="foot-inner">
+    <p>© Ange, University of Ottawa. Built as a personal portfolio project.</p>
+  </div>
+</footer>
+
+</body>
+</html>
